@@ -24,6 +24,10 @@ const { RadiusAgentEventReducer } = radiusEventReducer
 test('stopped chat status message uses compact transcript duration copy', () => {
   assert.equal(buildStoppedChatStatusMessage(272_000), 'You stopped after 4m 32s')
   assert.equal(buildStoppedChatStatusMessage(undefined), 'You stopped')
+  // Same hour format as the "Worked for" label (formatDurationShort in chat-ui).
+  assert.equal(buildStoppedChatStatusMessage(3_600_000), 'You stopped after 1h')
+  assert.equal(buildStoppedChatStatusMessage(4_503_000), 'You stopped after 1h 15m 3s')
+  assert.equal(buildStoppedChatStatusMessage(7_203_000), 'You stopped after 2h 3s')
   assert.deepEqual(buildStoppedChatStatusNoticePayload(9_000), {
     level: 'info',
     message: 'You stopped after 9s',
