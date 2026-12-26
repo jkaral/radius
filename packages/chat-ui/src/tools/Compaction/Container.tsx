@@ -6,8 +6,9 @@ import { shimmerTextStyles } from '../../styles/shimmerStyles'
 import { useToolHostContext } from '../ToolHostContext'
 
 function formatTokenCount(value: number): string {
-  if (value >= 1_000_000) return `${Math.round(value / 100_000) / 10}M`
-  if (value >= 1_000) return `${Math.round(value / 1_000)}K`
+  // Round before picking the unit: 999,600 is "1M", not "1000K".
+  if (value >= 1_000 && Math.round(value / 1_000) < 1_000) return `${Math.round(value / 1_000)}K`
+  if (value >= 1_000) return `${Math.round(value / 100_000) / 10}M`
   return String(value)
 }
 

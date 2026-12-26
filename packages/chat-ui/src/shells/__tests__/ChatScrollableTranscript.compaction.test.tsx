@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@lobehub/icons', () => ({ Claude: () => null }))
@@ -13,9 +14,11 @@ import {
   isChatTurnRestorationSource,
   type AgentEventItem,
   type AgentRunEntry,
+  type ToolItem,
 } from '@inspector/chat-core'
 import { ChatScrollableTranscript } from '../ChatScrollableTranscript'
 import { buildChatTurnLayoutPlan } from '../chatTurnDeterministicLayout'
+import { CompactionTool } from '../../tools/Compaction'
 
 ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean })
   .IS_REACT_ACT_ENVIRONMENT = true
@@ -200,5 +203,20 @@ describe('one work disclosure across in-turn compaction', () => {
     await renderRun(run)
     expect(container.querySelectorAll('[data-streaming-style-part="worked-disclosure"]')).toHaveLength(1)
     expect(container.textContent).toContain('Worked for 4s')
+  })
+})
+
+describe('compaction divider token count', () => {
+  function detailFor(tokensBefore: number): string {
+    const item: ToolItem = { kind: 'tool', key: 'compact', runId: 'run', callId: 'compact', toolName: 'Compaction',
+      tool: { kind: 'compaction' }, label: 'Compacted context', status: 'completed' }
+    return renderToStaticMarkup(<CompactionTool item={item} payload={{ result: { success: { tokensBefore } } }} />)
+  }
+
+  it('rounds before choosing K or M, so it never shows 1000K', () => {
+    expect(detailFor(999_499)).toContain('summarized ~999K tokens')
+    expect(detailFor(999_600)).toContain('summarized ~1M tokens')
+    expect(detailFor(1_250_000)).toContain('summarized ~1.3M tokens')
+    expect(detailFor(850)).toContain('summarized ~850 tokens')
   })
 })
