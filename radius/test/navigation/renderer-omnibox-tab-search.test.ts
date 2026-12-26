@@ -34,6 +34,14 @@ test('Search Tabs is a child action; root retains the exact groups, overflow and
   assert.deepEqual(rows.filter(row => row.subaction).map(row => row.subaction?.id), ['open', 'recent'])
 })
 
+test('a closed window or group with one tab says "(1 tab)"', async () => {
+  const h = harness()
+  h.closed[12].tabCount = 1
+  h.closed[13].tabCount = 2
+  assert.equal((await h.read('closed-12.test'))[0].title, 'Closed 12 (1 tab)')
+  assert.equal((await h.read('closed-13.test'))[0].title, 'Closed 13 (2 tabs)')
+})
+
 test('filtering finds titles and URLs beyond overflow; expanded lists expose every entry', async () => {
   const h = harness()
   assert.equal((await h.read('OPEN-9.test'))[0].title, 'Open 9')

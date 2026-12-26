@@ -127,7 +127,7 @@ export function createTabSearchSubactions(promptId: string, host: {
           const entries = closed.filter(matches)
           const expanded = !!query || request.path[1] === 'recent'
           for (const entry of entries.slice(0, expanded ? undefined : RECENT_LIMIT)) {
-            const title = entry.type === 'tab' || !entry.tabCount ? entry.title : `${entry.title} (${entry.tabCount} tabs)`
+            const title = entry.type === 'tab' || !entry.tabCount ? entry.title : `${entry.title} (${entry.tabCount} ${entry.tabCount === 1 ? 'tab' : 'tabs'})`
             add(`restore-${entry.type}:${entry.id}`, title,
               { action: 'restore-recently-closed', tabId: null, recentlyClosedEntryId: entry.id, recentlyClosedEntryType: entry.type },
               { faviconDataUri: entry.type === 'tab' ? favicon(entry) : entry.faviconDataUri ?? undefined })
