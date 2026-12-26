@@ -269,3 +269,13 @@ it('matches desktop interruption and message receipts without counting stopped c
     expect(container.textContent).toContain('Done · 0')
   } finally { await act(async () => root.unmount()) }
 })
+
+it('names dated Claude model ids by version, never by their date', () => {
+  expect(formatSubagentModel('claude-sonnet-4-20250514')).toBe('Claude Sonnet 4')
+  expect(formatSubagentModel('claude-opus-4-20250514')).toBe('Claude Opus 4')
+  expect(formatSubagentModel('claude-opus-4-1-20250805')).toBe('Claude Opus 4.1')
+  expect(formatSubagentModel('claude-haiku-4-5-20251001')).toBe('Claude Haiku 4.5')
+  expect(formatSubagentModel('claude-haiku-5-5')).toBe('Claude Haiku 5.5')
+  expect(formatSubagentModel('claude-opus-5')).toBe('Claude Opus 5')
+  expect(formatSubagentModel('gpt-5.5', 'high')).toBe('GPT-5.5 · High')
+})

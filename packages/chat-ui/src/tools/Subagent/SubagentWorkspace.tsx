@@ -27,7 +27,8 @@ export interface SubagentWorkspaceProps {
 
 export function formatSubagentModel(model?: string, effort?: string): string {
   const name = model?.replace(/^gpt-/i, 'GPT-').replace(/-(astra|sol|terra|luna)$/i, (_, family: string) => ` ${family[0].toUpperCase()}${family.slice(1)}`)
-    .replace(/^claude-(\w+)-(\d+)(?:-(\d+))?.*$/i, (_, family: string, major: string, minor?: string) => `Claude ${family[0].toUpperCase()}${family.slice(1)} ${major}${minor ? `.${minor}` : ''}`)
+    // A minor version is one or two digits, so the date in `claude-sonnet-4-20250514` is not read as one.
+    .replace(/^claude-(\w+)-(\d+)(?:-(\d{1,2}))?(?=-|\[|$).*$/i, (_, family: string, major: string, minor?: string) => `Claude ${family[0].toUpperCase()}${family.slice(1)} ${major}${minor ? `.${minor}` : ''}`)
   const label = effort ? ({ minimal: 'Minimal', low: 'Light', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max', ultra: 'Ultra' } as Record<string, string>)[effort] ?? effort : undefined
   return [name, label].filter(Boolean).join(' · ')
 }
